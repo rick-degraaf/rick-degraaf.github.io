@@ -101,13 +101,16 @@ body {
   position: absolute;
   top: 0.35rem;
   bottom: 0.35rem;
-  left: 0.35rem;
+  left: 0;
   width: 0;
   border-radius: 9999px;
   background-color: var(--bg-indicator);
   pointer-events: none;
   z-index: 0;
   transform: translateX(0);
+}
+
+.nav-indicator.is-click-transition {
   transition:
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -843,7 +846,6 @@ dialog button:hover {
   .nav-indicator {
     top: 0.3rem;
     bottom: 0.3rem;
-    left: 0.3rem;
   }
   .section-inner {
     padding: 5.5rem 1.25rem 3rem;
@@ -873,7 +875,7 @@ dialog button:hover {
   html {
     scroll-behavior: auto;
   }
-  .nav-indicator,
+  .nav-indicator.is-click-transition,
   .nav-link,
   .social-btn,
   .exp-card,
@@ -1586,36 +1588,37 @@ dialog button:hover {
   const nav = document.getElementById("pillNav");
   const indicator = document.getElementById("navIndicator");
   const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-  const sections = Array.from(document.querySelectorAll("main section"));
+  const sections = navLinks.map(function (link) {
+    return document.getElementById(link.hash.slice(1));
+  });
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let scrollLock = false;
   let scrollLockTimer = null;
   let scrollAnimationFrame = null;
   let ticking = false;
 
-  function moveIndicator(activeLink) {
-    if (!activeLink || !indicator || !nav) return;
-
-    const paddingOffset = parseFloat(getComputedStyle(nav).paddingLeft) || 5.6;
-    const targetX = activeLink.offsetLeft - paddingOffset;
-
-    indicator.style.width = activeLink.offsetWidth + "px";
-    indicator.style.transform = "translateX(" + targetX + "px)";
-
-    if (nav.scrollWidth > nav.clientWidth) {
-      nav.scrollTo({
-        left: activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2,
-        behavior: "smooth"
-      });
-    }
+  function ease(value) {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
   }
 
-  function currentActiveLink() {
-    return navLinks.find(function (l) { return l.classList.contains("active"); });
+  function drawIndicator(from, to = from, progress = 0) {
+    // The leading edge moves sooner so the pill stretches over the gap.
+    const leading = ease(progress / 0.7);
+    const trailing = ease((progress - 0.3) / 0.7);
+    const left = from.offsetLeft + (to.offsetLeft - from.offsetLeft) * trailing;
+    const fromRight = from.offsetLeft + from.offsetWidth;
+    const toRight = to.offsetLeft + to.offsetWidth;
+    const right = fromRight + (toRight - fromRight) * leading;
+    const pop = 1 + 0.1 * Math.sin(Math.PI * progress) ** 4;
+
+    indicator.style.width = (right - left) + "px";
+    indicator.style.transform = "translateX(" + left + "px) scaleY(" + pop + ")";
   }
 
   function setActive(activeLink) {
-    if (!activeLink) return;
+    if (activeLink.getAttribute("aria-current") === "location") return;
 
     navLinks.forEach(function (link) {
       const isActive = link === activeLink;
@@ -1627,32 +1630,45 @@ dialog button:hover {
       }
     });
 
-    moveIndicator(activeLink);
+    if (nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({
+        left: activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2,
+        behavior: reducedMotion.matches ? "instant" : "smooth"
+      });
+    }
   }
 
   function syncOnScroll() {
     if (scrollLock || sections.length === 0) return;
 
+    indicator.classList.remove("is-click-transition");
     const triggerLine = window.innerHeight * 0.35;
-    let currentSection = sections[0];
+    const halfRange = Math.max(48, Math.min(96, window.innerHeight * 0.11));
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    let activeIndex = 0;
+    let transitionIndex = 0;
+    let progress = 0;
 
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= triggerLine) {
-        currentSection = section;
-      } else {
-        break;
+    for (let i = 1; i < sections.length; i++) {
+      const top = sections[i].getBoundingClientRect().top;
+      // Finish the final transition even if Contact is too short to reach the trigger line.
+      const distance = i === sections.length - 1
+        ? Math.max(triggerLine - top, halfRange - (maxScroll - window.scrollY))
+        : triggerLine - top;
+      if (distance >= 0) activeIndex = i;
+      if (Math.abs(distance) < halfRange) {
+        transitionIndex = i;
+        progress = (distance + halfRange) / (2 * halfRange);
       }
+      if (distance < 0) break;
     }
 
-    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5) {
-      currentSection = sections[sections.length - 1];
+    setActive(navLinks[activeIndex]);
+    if (transitionIndex && !reducedMotion.matches) {
+      drawIndicator(navLinks[transitionIndex - 1], navLinks[transitionIndex], progress);
+    } else {
+      drawIndicator(navLinks[activeIndex]);
     }
-
-    const matchingLink = navLinks.find(function (link) {
-      return link.getAttribute("href") === "#" + currentSection.id;
-    });
-
-    if (matchingLink) setActive(matchingLink);
   }
 
   navLinks.forEach(function (link) {
@@ -1667,13 +1683,13 @@ dialog button:hover {
       cancelAnimationFrame(scrollAnimationFrame);
 
       setActive(link);
+      indicator.classList.add("is-click-transition");
+      drawIndicator(link);
       scrollLock = true;
       history.replaceState(null, "", "#" + targetId);
 
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
       targetSection.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
+        behavior: reducedMotion.matches ? "instant" : "smooth",
         block: "start"
       });
 
@@ -1686,6 +1702,7 @@ dialog button:hover {
         lastScrollY = y;
 
         if (stableFrames >= 8) {
+          clearTimeout(scrollLockTimer);
           scrollLock = false;
           syncOnScroll();
           return;
@@ -1712,16 +1729,17 @@ dialog button:hover {
     });
   }, { passive: true });
 
-  window.addEventListener("resize", function () {
-    moveIndicator(currentActiveLink());
-  });
+  window.addEventListener("resize", syncOnScroll);
+  reducedMotion.addEventListener("change", syncOnScroll);
 
   function initializeNavigation() {
     const hash = window.location.hash;
     const initialLink = navLinks.find(function (l) {
       return l.getAttribute("href") === hash;
     });
-    setActive(initialLink || navLinks[0]);
+    const activeLink = initialLink || navLinks[0];
+    setActive(activeLink);
+    drawIndicator(activeLink);
   }
 
   if (document.readyState === "loading") {
@@ -1731,9 +1749,7 @@ dialog button:hover {
   }
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      moveIndicator(currentActiveLink());
-    });
+    document.fonts.ready.then(syncOnScroll);
   }
 })();
 
