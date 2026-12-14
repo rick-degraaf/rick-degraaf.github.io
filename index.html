@@ -590,7 +590,7 @@ a.exp-action:hover {
   background: var(--bg-canvas);
 }
 
-.project-media img {
+.project-media :is(img, video) {
   display: block;
   width: 100%;
   height: 100%;
@@ -665,7 +665,7 @@ dialog h3 {
   background: var(--bg-canvas);
   overflow: hidden;
 }
-.dlg-media img {
+.dlg-media :is(img, video) {
   display: block;
   width: 100%;
   max-height: 55vh;
@@ -1347,7 +1347,7 @@ dialog button:hover {
           </div>
           <h3 class="exp-role" id="exp-siemens-role">Research &amp; Development Intern</h3>
           <div class="exp-media-wrapper">
-            <img src="assets/animations/thesis.gif" alt="3D Gaussian splatting reconstruction from the Siemens thesis" class="exp-media" loading="lazy">
+            <video src="assets/animations/thesis.mp4" aria-label="3D Gaussian splatting reconstruction from the Siemens thesis" class="exp-media" muted loop playsinline preload="none"></video>
           </div>
           <div class="exp-card-body">
             <p class="exp-summary">MSc thesis and R&amp;D internship focused on camera-based 3D reconstruction for autonomous driving.</p>
@@ -1511,7 +1511,7 @@ dialog button:hover {
             <span class="edu-kicker">Thesis</span>
             <h4>BSc Thesis: Tactile Gripper</h4>
             <div class="edu-media-wrapper">
-              <img src="assets/animations/tactile_gripper.gif" alt="BSc Thesis: Tactile Gripper" class="exp-media" loading="lazy">
+              <video src="assets/animations/tactile_gripper.mp4" aria-label="BSc Thesis: Tactile Gripper" class="exp-media" muted loop playsinline preload="none"></video>
             </div>
             <p>Design, prototyping and testing of an impedance-controlled tactile gripper for delicate fruit grasping.</p>
           </div>
@@ -1524,7 +1524,7 @@ dialog button:hover {
             <span class="edu-kicker">Thesis</span>
             <h4>MSc Thesis: Large Scale Urban Digital Twins for Autonomous Driving</h4>
             <div class="edu-media-wrapper">
-              <img src="assets/animations/thesis.gif" alt="MSc Thesis: Urban Digital Twins" class="exp-media" loading="lazy">
+              <video src="assets/animations/thesis.mp4" aria-label="MSc Thesis: Urban Digital Twins" class="exp-media" muted loop playsinline preload="none"></video>
             </div>
             <p>Developed a camera-only 3D Gaussian Splatting framework capable of reconstructing photorealistic, semantic and geometrically accurate 3D urban digital twins from self-collected LiDAR, Camera &amp; GPS Data.</p>
           </div>
@@ -1905,7 +1905,7 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
         "As part of a Multi-Disciplinary Project, we developed the ROS2 stack of a real harvesting robot in a team of 5. The robot's functionality included unfamiliar orchard mapping & navigation, apple detection & localization, and manipulator control & grasping.\n\n" +
         "I was responsible for the apple vision system, fine-tuning YOLOv8 on a self-collected and labeled dataset for real-time apple detection & classification. Combined with segmenting these targets from stereo vision, the system is able to detect ripe apples and locate them within ±5 cm.",
       tags: ["Python", "ROS2", "Computer Vision", "ML"],
-      img: "assets/images/MDP-2025.png",
+      img: "assets/images/MDP-2025.webp",
       imgPos: "center",
       imgFit: "cover"
     },
@@ -1942,7 +1942,7 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
         "I designed and parameterized a straight-line linkage for straight-line grasping, and a capstan drive for maximal backdrivability and control. " +
         "The gripper ended up successfully grasping a delicate nectarine using impedance control.",
       tags: ["CAD", "Rapid Prototyping", "Impedance Control", "Linkage & Transmission Design"],
-      img: "assets/animations/tactile_gripper.gif",
+      video: "assets/animations/tactile_gripper.mp4",
       imgPos: "center 40%",
       imgFit: "cover"
     }
@@ -1956,21 +1956,59 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
   const grid = document.getElementById("projectCarousel");
   const dlg = document.getElementById("dlg");
 
+  const mediaObserver = new IntersectionObserver(function (entries) {
+    for (const entry of entries) {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        video.play().catch(function (error) {
+          if (error.name === "NotAllowedError") video.controls = true;
+        });
+      } else {
+        video.pause();
+      }
+    }
+  });
+  document.querySelectorAll("video.exp-media").forEach(video => mediaObserver.observe(video));
+
+  function projectMedia(project, inDialog) {
+    const media = document.createElement(project.video ? "video" : "img");
+    if (project.video) {
+      media.muted = true;
+      media.loop = true;
+      media.playsInline = true;
+      media.preload = "none";
+      media.controls = inDialog;
+      media.setAttribute("aria-label", project.title);
+      mediaObserver.observe(media);
+    } else {
+      media.alt = inDialog ? project.title : "";
+      if (!inDialog) media.loading = "lazy";
+    }
+    media.src = project.video || project.img;
+    media.draggable = false;
+    if (!inDialog) {
+      media.style.objectPosition = project.imgPos;
+      media.classList.toggle("fit-contain", project.imgFit === "contain");
+    }
+    return media;
+  }
+
+  dlg.addEventListener("close", function () {
+    const video = dlg.querySelector("video");
+    if (video) {
+      mediaObserver.unobserve(video);
+      video.pause();
+      video.remove();
+    }
+  });
+
   function openProject(i) {
     slide = null;
     const p = projects[i];
 
     const media = document.getElementById("dlgMedia");
-    media.replaceChildren();
-    if (p.img) {
-      const im = document.createElement("img");
-      im.src = p.img;
-      im.alt = p.title;
-      media.appendChild(im);
-      media.style.display = "block";
-    } else {
-      media.style.display = "none";
-    }
+    media.replaceChildren(projectMedia(p, true));
+    media.style.display = "block";
 
     document.getElementById("dlgTitle").textContent = p.title;
 
@@ -2007,8 +2045,7 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
     card.className = "project-card";
 
     card.innerHTML =
-      '<div class="project-media"><img class="' + (p.imgFit === "contain" ? "fit-contain" : "") +
-        '" src="' + esc(p.img) + '" alt="" loading="lazy" style="object-position:' + esc(p.imgPos) + '"></div>' +
+      '<div class="project-media"></div>' +
       '<h3>' + esc(p.title) + '</h3>' +
       '<p class="project-summary">' + esc(p.summary) + '</p>' +
       '<div class="project-card-footer">' +
@@ -2019,7 +2056,7 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
           esc(p.title) + '">View details</button>' +
       '</div>';
 
-    card.querySelector("img").draggable = false;
+    card.querySelector(".project-media").appendChild(projectMedia(p, false));
     card.querySelector("button").addEventListener("click", function () { openProject(i); });
     grid.appendChild(card);
     return card;
