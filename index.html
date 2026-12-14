@@ -513,14 +513,54 @@ a.exp-action:hover {
   overflow: clip;
 }
 
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 2rem;
+.project-heading {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.project-controls button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: #fcfbf9;
+  color: var(--ink);
+  font: 18px var(--font-ui);
+  cursor: pointer;
+}
+
+.project-controls button:hover { background: var(--bg-indicator); }
+
+.project-carousel {
+  --visible: 3.25;
+  --gap: 16px;
+  width: 100%;
+  display: flex;
+  gap: var(--gap);
+  padding: 14px 0 24px;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  mask-image: linear-gradient(to right, transparent, black 2%, black 97%, transparent);
+}
+
+.project-carousel.dragging {
+  cursor: grabbing;
 }
 
 .project-card {
+  flex: 0 0 calc((100% + var(--gap)) / var(--visible) - var(--gap));
+  position: relative;
+  will-change: translate;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -571,11 +611,12 @@ a.exp-action:hover {
 }
 
 @media (max-width: 1024px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-carousel { --visible: 2.2; }
 }
 
 @media (max-width: 600px) {
-  .project-grid { grid-template-columns: 1fr; }
+  .project-carousel { --visible: 1.1; }
+  .project-controls { gap: 3px; }
 }
 
 .tags {
@@ -1400,8 +1441,15 @@ dialog button:hover {
   <!-- PROJECTS -->
   <section id="projects" aria-labelledby="projTitle">
     <div class="section-inner">
-      <h2 class="section-title" id="projTitle">Projects</h2>
-      <div class="project-grid" id="projectGrid"></div>
+      <div class="project-heading">
+        <h2 class="section-title" id="projTitle">Projects</h2>
+        <div class="project-controls">
+          <button type="button" id="prevProject" aria-label="Previous project">←</button>
+          <button type="button" id="toggleProjects" aria-label="Pause carousel">Ⅱ</button>
+          <button type="button" id="nextProject" aria-label="Next project">→</button>
+        </div>
+      </div>
+      <div class="project-carousel" id="projectCarousel" role="group" aria-roledescription="carousel" aria-labelledby="projTitle"></div>
     </div>
   </section>
 
@@ -1835,7 +1883,7 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
   });
 });
 
-// Project cards, detail dialog, and one-time deck reveal
+// Project carousel and detail dialog
 (function () {
   const projects = [
     {
@@ -1905,10 +1953,11 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
                     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  const grid = document.getElementById("projectGrid");
+  const grid = document.getElementById("projectCarousel");
   const dlg = document.getElementById("dlg");
 
   function openProject(i) {
+    slide = null;
     const p = projects[i];
 
     const media = document.getElementById("dlgMedia");
@@ -1970,6 +2019,7 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
           esc(p.title) + '">View details</button>' +
       '</div>';
 
+    card.querySelector("img").draggable = false;
     card.querySelector("button").addEventListener("click", function () { openProject(i); });
     grid.appendChild(card);
     return card;
@@ -1979,49 +2029,139 @@ document.querySelectorAll("[data-exp-dialog]").forEach(function (button) {
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  if (reducedMotion.matches || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
+  const toggle = document.getElementById("toggleProjects");
+  let paused = reducedMotion.matches;
+  let visible = false;
+  let hovering = false;
+  let drag = null;
+  let step = 0;
+  let position = 0;
+  let slide = null;
+  let frame = 0;
+  let lastTime = 0;
 
-  const revealed = new Set();
-  const animations = new Map();
-  const observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting || revealed.has(entry.target)) return;
-
-      // Cards with the same layout position belong to the same responsive grid row.
-      const rowTop = entry.target.offsetTop;
-      const row = cards.filter(function (card) { return card.offsetTop === rowTop; });
-      const firstLeft = row[0].offsetLeft;
-
-      row.forEach(function (card, position) {
-        if (revealed.has(card)) return;
-        revealed.add(card);
-        observer.unobserve(card);
-        if (card.contains(document.activeElement)) return;
-
-        const shift = firstLeft - card.offsetLeft || -28;
-        const layer = row.length - position;
-        const animation = card.animate([
-          { transform: "translate(" + shift + "px, 10px) rotate(-3deg) scale(0.97)", opacity: 0, zIndex: layer },
-          { opacity: 1, offset: 0.25, zIndex: layer },
-          { transform: "translate(0, 0) rotate(0) scale(1)", opacity: 1, zIndex: layer }
-        ], { duration: 540, delay: position * 115, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
-
-        animations.set(card, animation);
-        animation.finished.then(function () { animations.delete(card); }, function () { animations.delete(card); });
-      });
+  // Move each original card around the loop, keeping its button and focus intact.
+  function paint() {
+    cards.forEach(function (card, index) {
+      const offset = index - position;
+      const slot = offset - cards.length * Math.floor((offset + 1) / cards.length);
+      card.style.translate = (slot - index) * step + "px";
     });
-  }, { rootMargin: "0px 0px 24px 0px" });
+  }
 
-  cards.forEach(function (card) {
-    observer.observe(card);
-    card.addEventListener("focusin", function () { animations.get(card)?.cancel(); });
-  });
+  function canPlay() {
+    return visible && !document.hidden && !dlg.open && !drag && !paused &&
+      !hovering && !grid.querySelector(":focus-visible");
+  }
 
+  function schedule() {
+    if (!frame && (slide || canPlay())) frame = requestAnimationFrame(animate);
+  }
+
+  function animate(now) {
+    frame = 0;
+    if (slide) {
+      const t = Math.min(1, (now - slide.start) / 360);
+      position = slide.to + (slide.from - slide.to) * (1 - t) ** 3;
+      if (t === 1) slide = null;
+    } else if (canPlay() && step) {
+      position += Math.min(now - lastTime, 50) * 0.022 / step;
+    }
+    lastTime = now;
+    paint();
+    schedule();
+  }
+
+  function goTo(target) {
+    if (reducedMotion.matches) {
+      position = target;
+      paint();
+      return;
+    }
+    slide = { from: position, to: target, start: performance.now() };
+    schedule();
+  }
+
+  function advance(direction) {
+    const current = slide ? slide.to : position;
+    goTo(direction > 0 ? Math.floor(current) + 1 : Math.ceil(current) - 1);
+  }
+
+  document.getElementById("prevProject").onclick = () => advance(-1);
+  document.getElementById("nextProject").onclick = () => advance(1);
+
+  function updateToggle() {
+    toggle.textContent = paused ? "▶" : "Ⅱ";
+    toggle.setAttribute("aria-label", paused ? "Play carousel" : "Pause carousel");
+    schedule();
+  }
+
+  toggle.onclick = function () {
+    paused = !paused;
+    updateToggle();
+  };
   reducedMotion.addEventListener("change", function () {
-    if (!reducedMotion.matches) return;
-    observer.disconnect();
-    animations.forEach(function (animation) { animation.cancel(); });
+    paused = reducedMotion.matches;
+    slide = null;
+    updateToggle();
   });
+  updateToggle();
+
+  new ResizeObserver(function () {
+    step = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(grid).columnGap);
+    paint();
+  }).observe(grid);
+  new IntersectionObserver(function ([entry]) {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(grid);
+
+  grid.addEventListener("pointerenter", function (event) {
+    hovering = event.pointerType === "mouse";
+  });
+  grid.addEventListener("pointerleave", function () {
+    hovering = false;
+    schedule();
+  });
+  grid.addEventListener("pointerdown", function (event) {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest("button")) return;
+    slide = null;
+    drag = { id: event.pointerId, x: event.clientX, start: position };
+    grid.setPointerCapture(event.pointerId);
+    grid.classList.add("dragging");
+  });
+  grid.addEventListener("pointermove", function (event) {
+    if (!drag || drag.id !== event.pointerId || !step) return;
+    position = drag.start + (drag.x - event.clientX) / step;
+    paint();
+  });
+  grid.addEventListener("lostpointercapture", function (event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const distance = position - drag.start;
+    const start = drag.start;
+    drag = null;
+    grid.classList.remove("dragging");
+    if (Math.abs(distance) > 0.08) {
+      goTo(distance > 0 ? Math.ceil(position) : Math.floor(position));
+    } else {
+      goTo(start);
+    }
+  });
+
+  grid.addEventListener("focusin", function (event) {
+    if (!event.target.matches(":focus-visible")) return;
+    const card = event.target.closest(".project-card");
+    const bounds = grid.getBoundingClientRect();
+    const rect = card.getBoundingClientRect();
+    if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1) {
+      slide = null;
+      position = cards.indexOf(card);
+      paint();
+    }
+  });
+  grid.addEventListener("focusout", () => requestAnimationFrame(schedule));
+  dlg.addEventListener("close", schedule);
+  document.addEventListener("visibilitychange", schedule);
 })();
 
 // Education Smooth Branches, Stacked Course Pyramid & Coursework Modal
