@@ -97,8 +97,8 @@ function resize() {
   W = innerWidth;
   H = innerHeight;
   dpr = Math.min(devicePixelRatio || 1, 2);
-  scale = Math.min(W / 6.6, H / 4.9);
-  anchor = [W * 0.48, H * 0.77];
+  scale = Math.min(W / 5.65, H / 4.2);
+  anchor = [W * 0.48, H * 0.755];
   drawBaseRings();
   pointSize = 0.85;
   const surface = program ? canvas : fallback.canvas;

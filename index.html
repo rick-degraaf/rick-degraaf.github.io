@@ -1027,6 +1027,7 @@ dialog button:hover {
 }
 
 .skill-card {
+  container-type: inline-size;
   min-width: 0;
   padding: 20px;
   background: #fcfbf9;
@@ -1082,6 +1083,42 @@ dialog button:hover {
   border: 0;
   margin-bottom: 12px;
   pointer-events: none;
+}
+
+.skill-card .skill-tags {
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  text-align: center;
+}
+
+.skill-card .skill-tag {
+  flex: none;
+  max-width: none;
+  white-space: nowrap;
+  padding: 5px clamp(4px, 1.65cqi, 8px);
+  font-size: clamp(11px, 3.55cqi, 13px);
+}
+
+.skill-short { display: none; }
+
+@container (max-width: 365px) {
+  .vision-tags .splatting .skill-long { display: none; }
+  .vision-tags .splatting .skill-short { display: inline; }
+}
+
+@container (max-width: 313px) {
+  .skill-long { display: none; }
+  .skill-short { display: inline; }
+}
+
+@container (max-width: 235px) {
+  .skill-card .skill-tag { padding-inline: 2px; }
+  .skill-card .skill-tags { gap: 2px; }
+}
+
+@container (max-width: 215px) {
+  .skill-card .skill-tag { font-size: 4.9cqi; }
 }
 
 .skill-tags {
@@ -1196,9 +1233,9 @@ dialog button:hover {
             </h3>
             <iframe class="skill-animation robot-arm" src="robot-arm.html" title="Point-cloud robot arm" tabindex="-1" aria-hidden="true"></iframe>
             <ul class="skill-tags" role="list">
-              <li class="skill-tag">ROS2</li>
-              <li class="skill-tag">Motion Planning &amp; Control</li>
-              <li class="skill-tag">Robotics</li>
+              <li class="skill-tag">ROS 2</li>
+              <li class="skill-tag" title="Motion Planning &amp; Control"><span class="skill-long">Motion Planning &amp; Control</span><span class="skill-short">Planning &amp; Control</span></li>
+              <li class="skill-tag">Sensor Fusion</li>
             </ul>
           </div>
           <div class="skill-card">
@@ -1212,13 +1249,10 @@ dialog button:hover {
               <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/computer-vision.png">
               <img class="skill-animation" src="assets/animations/computer-vision.gif" alt="Point-cloud street reconstruction" loading="lazy" decoding="async">
             </picture>
-            <ul class="skill-tags" role="list">
-              <li class="skill-tag">3D object detection</li>
-              <li class="skill-tag">Segmentation</li>
-              <li class="skill-tag">Structure from Motion</li>
-              <li class="skill-tag">3D Gaussian Splatting</li>
-              <li class="skill-tag">Meshing</li>
-              <li class="skill-tag">LiDAR simulation</li>
+            <ul class="skill-tags vision-tags" role="list">
+              <li class="skill-tag" title="3D Reconstruction"><span class="skill-long">3D Reconstruction</span><span class="skill-short">3D Recon.</span></li>
+              <li class="skill-tag splatting" title="Gaussian Splatting"><span class="skill-long">Gaussian Splatting</span><span class="skill-short">3DGS</span></li>
+              <li class="skill-tag">Object Detection</li>
             </ul>
           </div>
           <div class="skill-card">
@@ -1228,12 +1262,14 @@ dialog button:hover {
               </span>
               AI &amp; Machine Learning
             </h3>
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/ai-inference.png">
+              <img class="skill-animation" src="assets/animations/ai-inference.gif" alt="A neural network recognizes a handwritten seven" loading="lazy" decoding="async">
+            </picture>
             <ul class="skill-tags" role="list">
-              <li class="skill-tag">Machine learning</li>
-              <li class="skill-tag">Deep learning</li>
-              <li class="skill-tag">Vision-language models</li>
+              <li class="skill-tag">Deep Learning</li>
+              <li class="skill-tag" title="Vision-Language Models"><span class="skill-long">Vision-Language Models</span><span class="skill-short">VLMs</span></li>
               <li class="skill-tag">PyTorch</li>
-              <li class="skill-tag">Scikit-learn</li>
             </ul>
           </div>
           <div class="skill-card">
@@ -1250,11 +1286,9 @@ dialog button:hover {
             <ul class="skill-tags" role="list">
               <li class="skill-tag">Python</li>
               <li class="skill-tag">C++</li>
-              <li class="skill-tag">Git</li>
               <li class="skill-tag">Linux</li>
+              <li class="skill-tag">Git</li>
               <li class="skill-tag">Docker</li>
-              <li class="skill-tag">Gazebo</li>
-              <li class="skill-tag">Simcenter Prescan</li>
             </ul>
           </div>
         </div>
