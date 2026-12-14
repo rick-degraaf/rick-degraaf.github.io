@@ -9,11 +9,11 @@
 <meta property="og:title" content="Rick de Graaf — Portfolio">
 <meta property="og:description" content="Experience, projects and education in robotics, computer vision & AI.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' font-weight='600' text-anchor='middle' fill='%23faf9f7'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Ctext x='16' y='22' font-family='DM Sans,sans-serif' font-size='18' font-weight='600' text-anchor='middle' fill='%23faf9f7'%3ER%3C/text%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&family=Fraunces:opsz,wght@9..144,500..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
 
 <style>
 /* 1. DESIGN TOKENS */
@@ -30,7 +30,6 @@
 
   --container: 1600px;
 
-  --font-display: 'Fraunces', Georgia, serif;
   --font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -181,10 +180,9 @@ section:first-of-type {
 }
 
 .section-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 2.6rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -203,7 +201,7 @@ section:first-of-type {
 }
 
 .about-bio {
-  font-size: 1.125rem;
+  font-size: 1rem;
   color: var(--ink-muted);
   line-height: 1.7;
   margin-top: 1rem;
@@ -226,10 +224,9 @@ section:first-of-type {
 }
 
 .hero-name {
-  font-family: var(--font-display);
   font-size: clamp(2.5rem, 4.5vw, 3.5rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   color: var(--ink);
   line-height: 1.1;
   margin-bottom: 1.25rem;
@@ -285,11 +282,6 @@ section:first-of-type {
 }
 
 /* 6. EXPERIENCE */
-#experience .section-title {
-  font-size: clamp(32px, 3vw, 36px);
-  font-weight: 600;
-}
-
 .experience-track {
   display: grid;
   gap: 16px;
@@ -335,7 +327,7 @@ section:first-of-type {
 }
 
 .exp-role {
-  font-size: clamp(18px, 1.5vw, 20px);
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -343,7 +335,7 @@ section:first-of-type {
 .exp-summary,
 .exp-dialog p {
   color: #474a47;
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -540,14 +532,14 @@ a.exp-action:hover {
 }
 
 .project-card h3 {
-  font-size: clamp(18px, 1.5vw, 20px);
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .project-summary {
   color: #474a47;
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -640,7 +632,7 @@ dialog h3 {
 }
 #dlgText {
   color: var(--ink-muted);
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 #dlgText p + p {
@@ -831,8 +823,8 @@ dialog button:hover {
 
 .edu-degree-text h3 {
   font-family: var(--font-ui);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: 1.125rem;
+  font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -860,8 +852,8 @@ dialog button:hover {
 
 .edu-branch-card h4 {
   font-family: var(--font-ui);
-  font-size: 1.02rem;
-  font-weight: 500;
+  font-size: 1.125rem;
+  font-weight: 600;
   color: var(--ink);
   line-height: 1.25;
 }
@@ -1008,8 +1000,8 @@ dialog button:hover {
 
 .skills-title {
   margin-bottom: 16px;
-  font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -1050,7 +1042,7 @@ dialog button:hover {
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 12px;
-  font-size: 17px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.3;
 }
