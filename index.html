@@ -1074,6 +1074,15 @@ dialog button:hover {
   stroke-linejoin: round;
 }
 
+.robot-arm {
+  display: block;
+  width: 100%;
+  height: 190px;
+  border: 0;
+  margin-bottom: 12px;
+  pointer-events: none;
+}
+
 .skill-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1184,12 +1193,11 @@ dialog button:hover {
               </span>
               Robotics
             </h3>
+            <iframe class="robot-arm" src="robot-arm.html" title="Point-cloud robot arm" tabindex="-1" aria-hidden="true"></iframe>
             <ul class="skill-tags" role="list">
-              <li class="skill-tag">ROS 2</li>
-              <li class="skill-tag">Sensor fusion &amp; calibration</li>
-              <li class="skill-tag">Machine perception</li>
-              <li class="skill-tag">Motion planning &amp; control</li>
-              <li class="skill-tag">Camera · LiDAR · GPS</li>
+              <li class="skill-tag">ROS2</li>
+              <li class="skill-tag">Motion Planning &amp; Control</li>
+              <li class="skill-tag">Robotics</li>
             </ul>
           </div>
           <div class="skill-card">
@@ -1572,6 +1580,51 @@ dialog button:hover {
 </dialog>
 
 <script>
+(function () {
+  const arm = document.querySelector(".robot-arm");
+  let pointer = null;
+  let pending = false;
+
+  function updateArm() {
+    pending = false;
+    const rect = arm.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = pointer ? pointer.x - centerX : 0;
+    const dy = pointer ? centerY - pointer.y : 0;
+    // Keep the entire distance from the card to each viewport edge responsive.
+    const reachX = dx > 0 ? window.innerWidth - centerX : centerX;
+    const reachY = dy > 0 ? centerY : window.innerHeight - centerY;
+    arm.contentWindow.postMessage({
+      type: "arm-pointer",
+      active: Boolean(pointer),
+      x: Math.sign(dx) * Math.sqrt(Math.abs(dx) / Math.max(1, reachX)),
+      y: Math.sign(dy) * Math.sqrt(Math.abs(dy) / Math.max(1, reachY))
+    }, "*");
+  }
+
+  function scheduleUpdate() {
+    if (!pending) requestAnimationFrame(updateArm);
+    pending = true;
+  }
+
+  function reset() {
+    pointer = null;
+    scheduleUpdate();
+  }
+
+  window.addEventListener("pointermove", function (event) {
+    if (event.pointerType !== "mouse") return;
+    pointer = { x: event.clientX, y: event.clientY };
+    scheduleUpdate();
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", reset);
+  window.addEventListener("blur", reset);
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  arm.addEventListener("load", scheduleUpdate);
+})();
+
 (function () {
   const nav = document.getElementById("pillNav");
   const indicator = document.getElementById("navIndicator");
