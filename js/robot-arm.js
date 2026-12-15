@@ -1,19 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Point-cloud robot arm</title>
-<style>
-  body { margin: 0; overflow: hidden; }
-  canvas { position: absolute; inset: 0; width: 100vw; height: 100vh; }
-  body { height: 100vh; }
-</style>
-</head>
-<body>
-<canvas id="field" aria-hidden="true"></canvas>
-<canvas id="robot"></canvas>
-<script>
 'use strict';
 const canvas = document.getElementById('robot');
 // Original isometric point cloud, joint geometry and inverse kinematics.
@@ -186,6 +170,3 @@ new IntersectionObserver(([entry]) => {
 addEventListener('resize', schedule);
 reduced.addEventListener('change', schedule);
 schedule();
-</script>
-</body>
-</html>

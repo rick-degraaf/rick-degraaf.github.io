@@ -1,12 +1,15 @@
 'use strict';
+const embedded = new URLSearchParams(location.search).has('embed');
+document.documentElement.classList.toggle('embed', embedded);
+
 const canvas = document.querySelector('canvas');
 const screenContext = canvas.getContext('2d');
 const stage = document.querySelector('#stage');
 const scrub = document.querySelector('input');
 const play = document.querySelector('#play');
 const time = document.querySelector('time');
-const embedded=document.documentElement.classList.contains('embed');
-const paper = embedded?'#fcfbf9':'#f6f5f1';
+
+const paper = getComputedStyle(document.body).getPropertyValue('--paper').trim();
 const rust = '#bc603d';
 const width = 1680, height = 1080;
 const layers = {};
@@ -314,9 +317,9 @@ const splats=[];
 const atlas=document.createElement('canvas');
 const tile=24, columns=128;
 const results={
-  photo:'3DGS_digital_twin',
-  mesh:'Geometry_Digital_Twin',
-  semantic:'Semantic_Digital_Twin'
+  photo:'3dgs-digital-twin',
+  mesh:'geometry-digital-twin',
+  semantic:'semantic-digital-twin'
 };
 function buildLayers() {
   // Fit each render into its corresponding comparison slot without stretching.
@@ -424,7 +427,7 @@ gradient.addColorStop(1,'#0000');
 brush.fillStyle=gradient;
 brush.fillRect(0,0,tile,tile);
 
-const directions=['front','front_right','back_right','back','back_left','front_left'];
+const directions=['front','front-right','back-right','back','back-left','front-left'];
 const stations=[25,15,5,-5,-15,-25];
 function capture(u,opacity) {
   const origin=project(u,1.8,2.5);
@@ -738,14 +741,14 @@ function tick(now) {
 }
 function playback() {
   cancelAnimationFrame(frame);
-  play.textContent=playing?'Ⅱ Pause':'▶ Play';
+  play.textContent=playing?'â…¡ Pause':'â–¶ Play';
   last=0;
   if(playing && inView && !document.hidden) frame=requestAnimationFrame(tick);
 }
 async function start() {
   const sources={};
-  for(const [key,file] of Object.entries(results)) sources[key]='assets/thesis/'+file+'.webp';
-  for(const key of directions) sources[key]='assets/thesis/'+key+'.webp';
+  for(const [key,file] of Object.entries(results)) sources[key]='../assets/thesis/'+file+'.webp';
+  for(const key of directions) sources[key]='../assets/thesis/'+key+'.webp';
   await Promise.all(Object.entries(sources).map(async ([key,url])=>{
     const image=new Image();
     await new Promise((resolve,reject)=>{
