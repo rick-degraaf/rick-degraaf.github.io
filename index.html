@@ -195,9 +195,24 @@ section:first-of-type {
 /* 5. ABOUT */
 .about-container {
   display: grid;
+  width: 100%;
   grid-template-columns: 1fr 320px;
   gap: 4rem;
   align-items: center;
+}
+
+.hero-subtitle {
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #41443f;
+  text-wrap: balance;
+}
+
+.about-text .about-bio {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: #50534f;
 }
 
 .about-bio {
@@ -229,7 +244,7 @@ section:first-of-type {
   letter-spacing: -0.04em;
   color: var(--ink);
   line-height: 1.1;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.5rem;
 }
 
 .about-socials {
@@ -1229,9 +1244,9 @@ dialog button:hover {
       <div class="about-container">
         <div class="about-text">
           <h1 class="hero-name">Rick de Graaf</h1>
-          <p class="about-bio">
-            Welcome to my portfolio! Here, I showcase my experience, projects, and education. I'm currently exploring opportunities within robotics, computer vision & AI. <br> Feel free to reach out, I'm always open to chat!
-          </p>
+          <p class="hero-subtitle">Robotics Engineer · Computer Vision · Machine Learning</p>
+          <p class="about-bio">I'm a robotics engineer with a background in mechanical engineering and a particular interest in computer vision and machine learning. I recently completed my MSc in Robotics at TU Delft, spending my final year at Siemens R&amp;D developing 3D reconstruction methods for autonomous driving simulation.</p>
+          <p class="about-bio">I'm currently looking for my next challenge in robotics, computer vision or AI.</p>
 
           <div class="about-socials">
             <a href="https://linkedin.com/in/rjbdegraaf/" target="_blank" rel="noopener noreferrer" class="social-btn">
