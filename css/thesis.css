@@ -72,7 +72,7 @@ header,footer {
   transform: rotate(-12deg);
 }
 
-.mono,button {
+.mono {
   font: 11px/1.5 var(--font-ui);
   text-transform: uppercase;
   letter-spacing: .08em;
@@ -128,19 +128,6 @@ h1 {
   margin-right: 10px;
 }
 
-button {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  padding: 9px 0;
-  color: var(--ink);
-  min-width: 66px;
-}
-
-button:hover {
-  color: var(--rust);
-}
-
 input {
   min-width: 0;
   flex: 1;
@@ -164,7 +151,7 @@ time {
     font-size: 32px;
   }
 
-  .mono,button {
+  .mono {
     font-size: 10px;
   }
 

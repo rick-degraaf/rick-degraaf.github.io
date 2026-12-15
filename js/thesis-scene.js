@@ -741,7 +741,8 @@ function tick(now) {
 }
 function playback() {
   cancelAnimationFrame(frame);
-  play.textContent=playing?'â…¡ Pause':'â–¶ Play';
+  play.classList.toggle('is-paused', !playing);
+  play.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
   last=0;
   if(playing && inView && !document.hidden) frame=requestAnimationFrame(tick);
 }
@@ -769,7 +770,12 @@ async function start() {
       playback();
     }).observe(canvas);
   }
-  play.onclick=()=>{playing=!playing; playback();};
+  play.disabled = scrub.disabled = false;
+  play.onclick = () => {
+    playing = !playing;
+    if (playing && elapsed >= duration) elapsed = 0;
+    playback();
+  };
   scrub.oninput=()=>{
     playing=false;
     playback();

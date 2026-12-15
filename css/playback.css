@@ -1,0 +1,40 @@
+/* Shared by the project carousel and the thesis player. */
+.project-controls button,
+.playback {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--edge, #e5e5e5);
+  border-radius: 50%;
+  background: var(--card-bg, #fcfbf9);
+  color: var(--ink);
+  font: 18px var(--font-ui);
+  cursor: pointer;
+}
+
+.project-controls button:hover,
+.playback:enabled:hover {
+  background: var(--bg-indicator, rgba(23, 23, 23, .09));
+}
+
+.playback:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+/* Draw both glyphs independently of the installed fonts. */
+.playback::before {
+  content: "";
+  width: 10px;
+  height: 12px;
+  background: linear-gradient(to right, currentColor 30%, transparent 30% 70%, currentColor 70%);
+}
+
+.playback.is-paused::before {
+  background: currentColor;
+  transform: translateX(1px);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}

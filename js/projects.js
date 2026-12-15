@@ -243,13 +243,14 @@
   document.getElementById("nextProject").onclick = () => advance(1);
 
   function updateToggle() {
-    toggle.textContent = paused ? "▶" : "Ⅱ";
+    toggle.classList.toggle("is-paused", paused);
     toggle.setAttribute("aria-label", paused ? "Play carousel" : "Pause carousel");
     schedule();
   }
 
   toggle.onclick = function () {
     paused = !paused;
+    if (paused) slide = null;
     updateToggle();
   };
   reducedMotion.addEventListener("change", function () {
