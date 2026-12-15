@@ -1206,6 +1206,45 @@ dialog button:hover {
   .project-card:hover { transform: none; }
 }
 
+
+/* MSc thesis */
+#thesis { min-height: 0; }
+.thesis-layout {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.thesis-copy h3 {
+  font-size: clamp(1.55rem, 2.4vw, 2.55rem);
+  line-height: 1.14;
+  letter-spacing: -.045em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.thesis-copy p { margin: 1rem 0; color: #555752; max-width: 56ch; }
+.thesis-copy .thesis-meta { color: var(--ink-muted); font-size: .875rem; margin: .65rem 0 1.45rem; }
+.thesis-viewer {
+  position:relative;
+  aspect-ratio: 1.48;
+  min-height: 340px;
+  width:100%;
+  background:#fcfbf9;
+  border:1px solid #dfdedb;
+  border-radius:14px;
+  overflow:hidden;
+}
+.thesis-viewer > * { position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:contain; }
+@media(max-width:960px) {
+  .thesis-layout { grid-template-columns: 1fr; gap:1.2rem; }
+  .thesis-copy p { max-width: 72ch; }
+  .thesis-copy .thesis-meta { margin-bottom:.75rem; }
+}
+@media(max-width:680px) {
+  .pill-nav .nav-link { font-size:clamp(.65rem,2.85vw,.8rem); padding:.48rem 1.35vw; }
+  .thesis-viewer { min-height:285px; }
+}
 </style>
 </head>
 
@@ -1230,6 +1269,7 @@ dialog button:hover {
     <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
     <a href="#about" class="nav-link active" aria-current="location">About Me</a>
     <a href="#experience" class="nav-link">Experience</a>
+    <a href="#thesis" class="nav-link">Thesis</a>
     <a href="#projects" class="nav-link">Projects</a>
     <a href="#education" class="nav-link">Education</a>
     <a href="#contact" class="nav-link">Contact</a>
@@ -1293,10 +1333,7 @@ dialog button:hover {
               </span>
               Computer Vision
             </h3>
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/computer-vision.png">
-              <img class="skill-animation" src="assets/animations/computer-vision.gif" alt="Point-cloud street reconstruction" loading="lazy" decoding="async">
-            </picture>
+            <img class="skill-animation" src="assets/animations/computer-vision.gif" alt="Point-cloud street reconstruction" loading="lazy" decoding="async">
             <ul class="skill-tags vision-tags" role="list">
               <li class="skill-tag" title="3D Reconstruction"><span class="skill-long">3D Reconstruction</span><span class="skill-short">3D Recon.</span></li>
               <li class="skill-tag splatting" title="Gaussian Splatting"><span class="skill-long">Gaussian Splatting</span><span class="skill-short">3DGS</span></li>
@@ -1310,10 +1347,7 @@ dialog button:hover {
               </span>
               AI &amp; Machine Learning
             </h3>
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/ai-inference.png">
-              <img class="skill-animation" src="assets/animations/ai-inference.gif" alt="A neural network recognizes a handwritten seven" loading="lazy" decoding="async">
-            </picture>
+            <img class="skill-animation" src="assets/animations/ai-inference.gif" alt="A neural network recognizes a handwritten seven" loading="lazy" decoding="async">
             <ul class="skill-tags" role="list">
               <li class="skill-tag">Deep Learning</li>
               <li class="skill-tag" title="Vision-Language Models"><span class="skill-long">Vision-Language Models</span><span class="skill-short">VLMs</span></li>
@@ -1327,10 +1361,7 @@ dialog button:hover {
               </span>
               Software &amp; Simulation
             </h3>
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/motion-planning.png">
-              <img class="skill-animation" src="assets/animations/motion-planning.gif" alt="Mobile robot planning a route around moving pedestrians" loading="lazy" decoding="async">
-            </picture>
+            <img class="skill-animation" src="assets/animations/motion-planning.gif" alt="Mobile robot planning a route around moving pedestrians" loading="lazy" decoding="async">
             <ul class="skill-tags" role="list">
               <li class="skill-tag">Python</li>
               <li class="skill-tag">C++</li>
@@ -1449,6 +1480,22 @@ dialog button:hover {
             <button type="button" class="exp-action" data-exp-dialog="exp-shell-details" aria-haspopup="dialog" aria-label="View details for Shell Renewables">View details</button>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="thesis" aria-labelledby="thesis-title">
+    <div class="section-inner">
+      <h2 class="section-title" id="thesis-title">MSc Thesis</h2>
+      <div class="thesis-layout">
+        <div class="thesis-copy">
+          <h3>Large Scale Urban Digital Twins for Autonomous Driving</h3>
+          <p class="thesis-meta">TU Delft · Siemens Digital Industries Software</p>
+          <p>MSc Robotics thesis with the Siemens Digital Twin &amp; AI R&amp;D team, focusing on camera-only 3D reconstruction for autonomous driving. Using real-world data we collected with a vehicle equipped with cameras, LiDAR, and GPS, I developed and validated a scalable 3D Gaussian Splatting framework that generates photorealistic, geometrically accurate, and semantically rich urban digital twins from camera images alone.</p>
+        </div>
+        <div class="thesis-viewer">
+          <iframe id="pipeline" loading="lazy" src="thesis.html?embed" title="Interactive reconstruction pipeline"></iframe>
+        </div>
       </div>
     </div>
   </section>

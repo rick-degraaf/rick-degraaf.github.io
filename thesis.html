@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From street to digital twin — Rick de Graaf</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252827;--paper:#f6f5f1;--rust:#aa502e;--line:#d8d9d2;--muted:#60665e}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px "DM Sans",sans-serif}
+main{position:relative;margin:clamp(10px,2.4vw,36px);height:calc(100svh - 2 * clamp(10px,2.4vw,36px));min-height:510px;border:1px solid var(--line);display:flex;flex-direction:column;padding:clamp(14px,2vw,32px)}
+main:before,main:after{content:'';position:absolute;width:10px;height:10px;border:solid #82887e}
+main:before{top:-1px;left:-1px;border-width:1px 0 0 1px}
+main:after{bottom:-1px;right:-1px;border-width:0 1px 1px 0}
+header,footer,.brand,.stage{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between}
+.brand{font-weight:600;letter-spacing:-.02em}
+.mark{width:24px;height:24px;background:radial-gradient(circle,#343b35 1.3px,transparent 1.6px) 0 0/6px 6px;transform:rotate(-12deg)}
+.mono,button{font:11px/1.5 "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stage{color:var(--ink)}
+.stage:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 4px #bc603d18}
+.scene{position:relative;flex:1;min-height:0}
+canvas{position:absolute;width:100%;height:100%;inset:0}
+.caption{position:absolute;bottom:6%;pointer-events:none}
+h1{font-size:clamp(32px,3.8vw,64px);font-weight:400;line-height:1.02;letter-spacing:-.065em;margin:10px 0}
+.caption .mono:before{content:'';display:inline-block;width:23px;border-top:1px solid var(--rust);vertical-align:middle;margin-right:10px}
+button{border:0;background:transparent;cursor:pointer;padding:9px 0;color:var(--ink);min-width:66px}
+button:hover{color:var(--rust)}
+input{min-width:0;flex:1;accent-color:var(--rust);height:3px;cursor:pointer;margin:12px}
+time{font-variant-numeric:tabular-nums}
+
+@media(max-width:760px){.caption{bottom:auto;top:5%}h1{font-size:32px}.mono,button{font-size:10px}.brand{font-size:12px}.mark{display:none}.stage{gap:7px}footer{gap:4px}input{margin:10px 4px}.stage{text-align:right}header{flex-wrap:wrap}}
+
+.embed body { background:#fcfbf9; }
+.embed main { margin:0; height:100svh; min-height:0; border:0; padding:clamp(10px,2.5vw,20px); }
+.embed main:before,.embed main:after,.embed .brand,.embed .caption { display:none; }
+.embed header { justify-content:center; }
+.embed input { height:18px; margin-block:0; }
+</style>
+<script>if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="mark"></span>point / reconstruct</div><div class="stage mono" id="stage">Acquisition</div></header>
+<div class="scene">
+<canvas aria-label="Six-camera survey and reconstruction in Leuven, ending with actual Gaussian, geometry and semantic renders"></canvas>
+<div class="caption"><div class="mono">MSc thesis · Leuven</div><h1>From street<br>to digital twin.</h1></div>
+</div>
+<footer><button id="play">Ⅱ Pause</button><input type="range" min="0" max="29000" step="1" value="0" aria-label="Animation time"><time class="mono">00 / 29 s</time></footer>
+</main>
+<script defer src="thesis-scene.js"></script>
+</body></html>
+
